@@ -9,40 +9,36 @@ export function HomePage({ isFavourite, onToggleFavourite }) {
   const [query, setQuery] = useState('Inception')
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [movies, setMovies] = useState([])
-  const [status, setStatus] = useState('loading')
+  const [fetchedKey, setFetchedKey] = useState('')
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
 
   const debouncedQuery = useDebounce(query, 400)
-  const isDebouncing = query.trim() !== debouncedQuery.trim()
+  const trimmedQuery = debouncedQuery.trim()
+  const isDebouncing = query.trim() !== trimmedQuery
+  const requestKey = trimmedQuery ? `${trimmedQuery}:${retryCount}` : ''
+  const isLoading = Boolean(requestKey) && fetchedKey !== requestKey
 
   useEffect(() => {
-    const trimmed = debouncedQuery.trim()
-    if (!trimmed) {
-      setMovies([])
-      setStatus('idle')
-      setError('')
-      return
-    }
+    if (!requestKey) return
 
     const controller = new AbortController()
-    setStatus('loading')
-    setError('')
 
-    searchMovies(trimmed, controller.signal)
+    searchMovies(trimmedQuery, controller.signal)
       .then((results) => {
         setMovies(results)
         setSelectedGenre('All')
-        setStatus('success')
+        setError('')
+        setFetchedKey(requestKey)
       })
       .catch((err) => {
         if (err.name === 'AbortError') return
         setError(err.message || 'Unable to fetch movies right now.')
-        setStatus('error')
+        setFetchedKey(requestKey)
       })
 
     return () => controller.abort()
-  }, [debouncedQuery, retryCount])
+  }, [requestKey, trimmedQuery])
 
   const genres = useMemo(() => {
     const unique = new Set(movies.map((movie) => movie.genre).filter(Boolean))
@@ -73,7 +69,7 @@ export function HomePage({ isFavourite, onToggleFavourite }) {
         isDebouncing={isDebouncing}
       />
 
-      {status === 'idle' ? (
+      {!trimmedQuery ? (
         <StatusBanner
           type="empty"
           title="Start searching"
@@ -81,14 +77,14 @@ export function HomePage({ isFavourite, onToggleFavourite }) {
         />
       ) : null}
 
-      {status === 'loading' ? (
+      {isLoading ? (
         <StatusBanner
           type="loading"
-          message={`Searching movies for "${debouncedQuery.trim()}"...`}
+          message={`Searching movies for "${trimmedQuery}"...`}
         />
       ) : null}
 
-      {status === 'error' ? (
+      {!isLoading && trimmedQuery && error ? (
         <StatusBanner
           type="error"
           title="Something went wrong"
@@ -97,15 +93,15 @@ export function HomePage({ isFavourite, onToggleFavourite }) {
         />
       ) : null}
 
-      {status === 'success' && visibleMovies.length === 0 ? (
+      {!isLoading && trimmedQuery && !error && visibleMovies.length === 0 ? (
         <StatusBanner
           type="empty"
           title="No movies found"
-          message={`No results matched "${debouncedQuery.trim()}". Try another title.`}
+          message={`No results matched "${trimmedQuery}". Try another title.`}
         />
       ) : null}
 
-      {status === 'success' && visibleMovies.length > 0 ? (
+      {!isLoading && trimmedQuery && !error && visibleMovies.length > 0 ? (
         <>
           <div className="results-bar">
             <span>

@@ -7,37 +7,41 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
   const { id } = useParams()
   const location = useLocation()
   const initialMovie = location.state?.movie || null
+  const hasInitialMatch = Boolean(initialMovie && initialMovie.id === id)
 
-  const [movie, setMovie] = useState(initialMovie)
-  const [status, setStatus] = useState(initialMovie ? 'success' : 'loading')
+  const [fetchedMovie, setFetchedMovie] = useState(null)
+  const [fetchedKey, setFetchedKey] = useState('')
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
 
+  const requestKey = hasInitialMatch ? '' : `${id}:${retryCount}`
+  const isLoading = Boolean(requestKey) && fetchedKey !== requestKey
+
   useEffect(() => {
-    if (initialMovie && initialMovie.id === id) {
-      setMovie(initialMovie)
-      setStatus('success')
-      return
-    }
+    if (!requestKey) return
 
     const controller = new AbortController()
-    setStatus('loading')
-    setError('')
 
     getMovieById(id, controller.signal)
       .then((data) => {
-        setMovie(data)
-        setStatus('success')
+        setFetchedMovie(data)
+        setError('')
+        setFetchedKey(requestKey)
       })
       .catch((err) => {
         if (err.name === 'AbortError') return
         setError(err.message || 'Could not load movie details.')
-        setStatus('error')
+        setFetchedKey(requestKey)
       })
 
     return () => controller.abort()
-  }, [id, initialMovie, retryCount])
+  }, [id, requestKey])
 
+  const movie = hasInitialMatch
+    ? initialMovie
+    : fetchedMovie?.id === id
+      ? fetchedMovie
+      : null
   const saved = movie ? isFavourite(movie.id) : false
 
   return (
@@ -46,11 +50,11 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
         &larr; Back to Search
       </Link>
 
-      {status === 'loading' ? (
+      {isLoading ? (
         <StatusBanner type="loading" message="Loading movie details..." />
       ) : null}
 
-      {status === 'error' ? (
+      {!isLoading && error ? (
         <StatusBanner
           type="error"
           title="Unable to load movie"
@@ -59,7 +63,7 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
         />
       ) : null}
 
-      {status === 'success' && movie ? (
+      {!isLoading && !error && movie ? (
         <article className="details-card">
           <div className="details-poster-wrap">
             {movie.poster ? (
