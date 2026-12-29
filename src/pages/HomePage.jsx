@@ -52,7 +52,7 @@ export function HomePage({
       })
 
     return () => controller.abort()
-  }, [requestKey, trimmedQuery])
+  }, [addSearch, requestKey, trimmedQuery])
 
   const genres = useMemo(() => {
     const unique = new Set(movies.map((movie) => movie.genre).filter(Boolean))

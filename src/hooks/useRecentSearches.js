@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const STORAGE_KEY = 'cinefind_recent_searches_v1'
 const MAX_ITEMS = 6
@@ -25,7 +25,7 @@ export function useRecentSearches() {
     }
   }, [recentSearches])
 
-  function addSearch(term) {
+  const addSearch = useCallback((term) => {
     const trimmed = term.trim()
     if (!trimmed) return
 
@@ -35,11 +35,11 @@ export function useRecentSearches() {
       )
       return [trimmed, ...filtered].slice(0, MAX_ITEMS)
     })
-  }
+  }, [])
 
-  function clearSearches() {
+  const clearSearches = useCallback(() => {
     setRecentSearches([])
-  }
+  }, [])
 
   return {
     recentSearches,
