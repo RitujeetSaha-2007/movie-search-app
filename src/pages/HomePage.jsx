@@ -82,10 +82,11 @@ export function HomePage({
   return (
     <div className="container page-content">
       <div className="hero-banner">
+        <span className="hero-eyebrow">Live Cinema &amp; Series Explorer</span>
         <h1>Discover Movies</h1>
         <p>
-          Search movies and series from the public TVMaze catalog, inspect
-          details, rate what you watched, and build your watchlist.
+          Search titles from the public TVMaze catalog, inspect details, rate
+          what you watched, and curate your personal watchlist.
         </p>
       </div>
 
@@ -116,7 +117,8 @@ export function HomePage({
       {isLoading ? (
         <StatusBanner
           type="loading"
-          message={`Searching movies for "${trimmedQuery}"...`}
+          showSkeleton
+          message={`Searching for "${trimmedQuery}"...`}
         />
       ) : null}
 
