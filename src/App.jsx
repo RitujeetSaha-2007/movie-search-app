@@ -1,14 +1,44 @@
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useFavourites } from './hooks/useFavourites'
 import { Navbar } from './components/Navbar'
+import { Toast } from './components/Toast'
 import { HomePage } from './pages/HomePage'
 import { MovieDetailsPage } from './pages/MovieDetailsPage'
 import { FavouritesPage } from './pages/FavouritesPage'
 import './App.css'
 
 function App() {
-  const { favourites, isFavourite, toggleFavourite, clearFavourites } =
-    useFavourites()
+  const {
+    favourites,
+    getFavourite,
+    isFavourite,
+    toggleFavourite,
+    updateFavouriteMeta,
+    clearFavourites,
+  } = useFavourites()
+
+  const [toastMessage, setToastMessage] = useState('')
+
+  useEffect(() => {
+    if (!toastMessage) return
+    const timer = setTimeout(() => setToastMessage(''), 2400)
+    return () => clearTimeout(timer)
+  }, [toastMessage])
+
+  function handleToggleFavourite(movie) {
+    const added = toggleFavourite(movie)
+    setToastMessage(
+      added
+        ? `Saved "${movie.title}" to Favourites`
+        : `Removed "${movie.title}" from Favourites`,
+    )
+  }
+
+  function handleClearFavourites() {
+    clearFavourites()
+    setToastMessage('Cleared all favourites')
+  }
 
   return (
     <div className="app-shell">
@@ -20,8 +50,9 @@ function App() {
             path="/"
             element={
               <HomePage
+                getFavourite={getFavourite}
                 isFavourite={isFavourite}
-                onToggleFavourite={toggleFavourite}
+                onToggleFavourite={handleToggleFavourite}
               />
             }
           />
@@ -29,8 +60,10 @@ function App() {
             path="/movie/:id"
             element={
               <MovieDetailsPage
+                getFavourite={getFavourite}
                 isFavourite={isFavourite}
-                onToggleFavourite={toggleFavourite}
+                onToggleFavourite={handleToggleFavourite}
+                onUpdateFavouriteMeta={updateFavouriteMeta}
               />
             }
           />
@@ -39,15 +72,18 @@ function App() {
             element={
               <FavouritesPage
                 favourites={favourites}
+                getFavourite={getFavourite}
                 isFavourite={isFavourite}
-                onToggleFavourite={toggleFavourite}
-                onClearFavourites={clearFavourites}
+                onToggleFavourite={handleToggleFavourite}
+                onClearFavourites={handleClearFavourites}
               />
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      <Toast message={toastMessage} />
     </div>
   )
 }
