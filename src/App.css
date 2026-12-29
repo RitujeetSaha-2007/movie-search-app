@@ -816,3 +816,162 @@
     width: 100%;
   }
 }
+
+/* Mesmerizing Cinema Polish */
+.navbar {
+  background: rgba(6, 9, 19, 0.72);
+  backdrop-filter: blur(18px);
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 65%, #ea580c 100%);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--accent-light);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero-banner h1 {
+  font-size: clamp(32px, 4.5vw, 44px);
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 0%, #fde68a 58%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.search-section {
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+.movie-card {
+  backdrop-filter: blur(12px);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-card), 0 0 28px rgba(245, 158, 11, 0.18);
+}
+
+.movie-poster-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(6, 9, 19, 0.72) 0%,
+    rgba(6, 9, 19, 0.08) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.movie-poster {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.movie-card:hover .movie-poster {
+  transform: scale(1.06);
+}
+
+.movie-rating-badge {
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  color: var(--accent-light);
+}
+
+.details-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(18px);
+}
+
+.details-ambient-bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(55px) saturate(1.4);
+  opacity: 0.2;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.details-poster-wrap,
+.details-info {
+  position: relative;
+  z-index: 1;
+}
+
+.details-poster {
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+}
+
+/* Shimmer Skeleton Cards */
+.skeleton-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.skeleton-poster {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+}
+
+.skeleton-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+}
+
+.skeleton-line.short {
+  width: 45%;
+  height: 10px;
+}
+
+.skeleton-line.medium {
+  width: 70%;
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 41, 59, 0.6) 25%,
+    rgba(51, 65, 85, 0.75) 50%,
+    rgba(30, 41, 59, 0.6) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.35s infinite linear;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

@@ -1,22 +1,26 @@
 :root {
-  --bg-page: #0b0f19;
-  --bg-surface: #131a2b;
-  --bg-surface-hover: #1a2338;
-  --bg-input: #0f1524;
-  --border-subtle: #24304a;
-  --text-primary: #f1f5f9;
+  --bg-page: #060913;
+  --bg-surface: rgba(17, 24, 43, 0.78);
+  --bg-surface-solid: #11182b;
+  --bg-surface-hover: rgba(26, 36, 62, 0.92);
+  --bg-input: rgba(10, 15, 29, 0.85);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-glow: rgba(245, 158, 11, 0.45);
+  --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --accent: #f59e0b;
+  --accent-light: #fde68a;
   --accent-hover: #d97706;
-  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-soft: rgba(245, 158, 11, 0.15);
   --danger: #ef4444;
   --danger-soft: rgba(239, 68, 68, 0.14);
   --success: #22c55e;
-  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.48);
+  --shadow-glow: 0 0 36px rgba(245, 158, 11, 0.14);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 }
 
 *,
@@ -30,6 +34,11 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     sans-serif;
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.11), transparent 36%),
+    radial-gradient(circle at 85% 18%, rgba(59, 130, 246, 0.13), transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.08), transparent 45%);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
