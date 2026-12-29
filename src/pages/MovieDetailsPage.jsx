@@ -95,6 +95,13 @@ export function MovieDetailsPage({
       {!isLoading && !error && movie ? (
         <>
           <article className="details-card">
+            {movie.poster ? (
+              <div
+                className="details-ambient-bg"
+                style={{ backgroundImage: `url(${movie.poster})` }}
+                aria-hidden="true"
+              />
+            ) : null}
             <div className="details-poster-wrap">
               {movie.poster ? (
                 <img
