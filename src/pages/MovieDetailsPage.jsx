@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { getMovieById } from '../services/movieApi'
+import { getMovieById, searchMovies } from '../services/movieApi'
+import { MovieCard } from '../components/MovieCard'
 import { StatusBanner } from '../components/StatusBanner'
 
-export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
+export function MovieDetailsPage({
+  getFavourite,
+  isFavourite,
+  onToggleFavourite,
+  onUpdateFavouriteMeta,
+}) {
   const { id } = useParams()
   const location = useLocation()
   const initialMovie = location.state?.movie || null
@@ -13,6 +19,7 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
   const [fetchedKey, setFetchedKey] = useState('')
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
+  const [relatedMovies, setRelatedMovies] = useState([])
 
   const requestKey = hasInitialMatch ? '' : `${id}:${retryCount}`
   const isLoading = Boolean(requestKey) && fetchedKey !== requestKey
@@ -42,7 +49,29 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
     : fetchedMovie?.id === id
       ? fetchedMovie
       : null
+
+  useEffect(() => {
+    if (!movie?.genre) return
+
+    const controller = new AbortController()
+    const searchTerm = movie.director !== 'Unknown' ? movie.director : movie.genre
+
+    searchMovies(searchTerm, controller.signal)
+      .then((results) => {
+        const filtered = results
+          .filter((item) => item.id !== movie.id)
+          .slice(0, 4)
+        setRelatedMovies(filtered)
+      })
+      .catch(() => {
+        // Related movies are optional; fail silently
+      })
+
+    return () => controller.abort()
+  }, [movie?.id, movie?.genre, movie?.director])
+
   const saved = movie ? isFavourite(movie.id) : false
+  const favMeta = movie ? getFavourite(movie.id) : null
 
   return (
     <div className="container page-content">
@@ -64,66 +93,175 @@ export function MovieDetailsPage({ isFavourite, onToggleFavourite }) {
       ) : null}
 
       {!isLoading && !error && movie ? (
-        <article className="details-card">
-          <div className="details-poster-wrap">
-            {movie.poster ? (
-              <img
-                src={movie.poster}
-                alt={`${movie.title} poster`}
-                className="details-poster"
-              />
-            ) : (
-              <div className="movie-poster-fallback">No Poster</div>
-            )}
-          </div>
-
-          <div className="details-info">
-            <div className="details-badges">
-              <span className="pill">{movie.genre}</span>
-              <span className="pill">{movie.rating}</span>
-              {movie.runtime ? <span className="pill">{movie.runtime}</span> : null}
-              {movie.year ? <span className="pill">{movie.year}</span> : null}
+        <>
+          <article className="details-card">
+            <div className="details-poster-wrap">
+              {movie.poster ? (
+                <img
+                  src={movie.poster}
+                  alt={`${movie.title} poster`}
+                  className="details-poster"
+                />
+              ) : (
+                <div className="movie-poster-fallback">No Poster</div>
+              )}
             </div>
 
-            <h1>{movie.title}</h1>
-            <p className="details-director">Directed by {movie.director}</p>
+            <div className="details-info">
+              <div className="details-badges">
+                <span className="pill">{movie.genre}</span>
+                <span className="pill">{movie.rating}</span>
+                {movie.runtime ? (
+                  <span className="pill">{movie.runtime}</span>
+                ) : null}
+                {movie.year ? <span className="pill">{movie.year}</span> : null}
+              </div>
 
-            <p className="details-synopsis">{movie.synopsis}</p>
+              <h1>{movie.title}</h1>
+              <p className="details-director">Directed by {movie.director}</p>
 
-            <div className="details-actions">
-              <button
-                type="button"
-                className={`btn-primary ${saved ? 'is-saved' : ''}`}
-                onClick={() => onToggleFavourite(movie)}
-              >
-                {saved ? 'Remove from Favourites' : 'Save to Favourites'}
-              </button>
+              <p className="details-synopsis">{movie.synopsis}</p>
 
-              {movie.storeUrl ? (
-                <a
-                  href={movie.storeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary"
+              <div className="details-actions">
+                <button
+                  type="button"
+                  className={`btn-primary ${saved ? 'is-saved' : ''}`}
+                  onClick={() => onToggleFavourite(movie)}
                 >
-                  View on Apple TV
-                </a>
+                  {saved ? 'Remove from Favourites' : 'Save to Favourites'}
+                </button>
+
+                {movie.storeUrl ? (
+                  <a
+                    href={movie.storeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-secondary"
+                  >
+                    View on Apple TV
+                  </a>
+                ) : null}
+              </div>
+
+              {saved && favMeta ? (
+                <div className="personal-tracker">
+                  <h2>Your Watchlist Tracker</h2>
+
+                  <div className="tracker-row">
+                    <div className="tracker-group">
+                      <span className="tracker-label">Status</span>
+                      <div className="status-pills">
+                        <button
+                          type="button"
+                          className={`quick-chip ${
+                            favMeta.watchStatus !== 'watched' ? 'is-active' : ''
+                          }`}
+                          onClick={() =>
+                            onUpdateFavouriteMeta(movie.id, {
+                              watchStatus: 'want',
+                            })
+                          }
+                        >
+                          Want to Watch
+                        </button>
+                        <button
+                          type="button"
+                          className={`quick-chip ${
+                            favMeta.watchStatus === 'watched' ? 'is-active' : ''
+                          }`}
+                          onClick={() =>
+                            onUpdateFavouriteMeta(movie.id, {
+                              watchStatus: 'watched',
+                            })
+                          }
+                        >
+                          Watched
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="tracker-group">
+                      <span className="tracker-label">Your Rating</span>
+                      <div
+                        className="star-picker"
+                        role="group"
+                        aria-label="Rate this movie"
+                      >
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            className={`star-btn ${
+                              star <= (favMeta.userRating || 0)
+                                ? 'is-filled'
+                                : ''
+                            }`}
+                            onClick={() =>
+                              onUpdateFavouriteMeta(movie.id, {
+                                userRating:
+                                  favMeta.userRating === star ? 0 : star,
+                              })
+                            }
+                            aria-label={`Rate ${star} out of 5 stars`}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="tracker-note-wrap">
+                    <label htmlFor="personal-note" className="tracker-label">
+                      Personal Note
+                    </label>
+                    <textarea
+                      id="personal-note"
+                      rows={2}
+                      className="tracker-note"
+                      placeholder="Write a quick review or reminder..."
+                      value={favMeta.userNote || ''}
+                      onChange={(e) =>
+                        onUpdateFavouriteMeta(movie.id, {
+                          userNote: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              {movie.previewUrl ? (
+                <div className="trailer-box">
+                  <h2>Trailer Preview</h2>
+                  <video
+                    controls
+                    preload="metadata"
+                    src={movie.previewUrl}
+                    className="trailer-video"
+                  />
+                </div>
               ) : null}
             </div>
+          </article>
 
-            {movie.previewUrl ? (
-              <div className="trailer-box">
-                <h2>Trailer Preview</h2>
-                <video
-                  controls
-                  preload="metadata"
-                  src={movie.previewUrl}
-                  className="trailer-video"
-                />
+          {relatedMovies.length > 0 ? (
+            <section className="related-section" aria-label="More like this">
+              <h2>More Like This</h2>
+              <div className="movie-grid">
+                {relatedMovies.map((item) => (
+                  <MovieCard
+                    key={item.id}
+                    movie={item}
+                    isFavourite={isFavourite(item.id)}
+                    favouriteMeta={getFavourite(item.id)}
+                    onToggleFavourite={onToggleFavourite}
+                  />
+                ))}
               </div>
-            ) : null}
-          </div>
-        </article>
+            </section>
+          ) : null}
+        </>
       ) : null}
     </div>
   )
