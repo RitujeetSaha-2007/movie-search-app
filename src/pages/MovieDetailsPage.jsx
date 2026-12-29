@@ -54,7 +54,7 @@ export function MovieDetailsPage({
     if (!movie?.genre) return
 
     const controller = new AbortController()
-    const searchTerm = movie.director !== 'Unknown' ? movie.director : movie.genre
+    const searchTerm = movie.genre
 
     searchMovies(searchTerm, controller.signal)
       .then((results) => {
@@ -118,7 +118,7 @@ export function MovieDetailsPage({
               </div>
 
               <h1>{movie.title}</h1>
-              <p className="details-director">Directed by {movie.director}</p>
+              <p className="details-director">{movie.director}</p>
 
               <p className="details-synopsis">{movie.synopsis}</p>
 
@@ -138,7 +138,7 @@ export function MovieDetailsPage({
                     rel="noreferrer"
                     className="btn-secondary"
                   >
-                    View on Apple TV
+                    View on Official Page
                   </a>
                 ) : null}
               </div>

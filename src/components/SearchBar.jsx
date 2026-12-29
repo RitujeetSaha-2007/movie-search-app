@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const QUICK_SEARCHES = ['Inception', 'Interstellar', 'Spider-Man', 'Dune', 'Batman']
+const QUICK_SEARCHES = ['Batman', 'Spider-Man', 'Dune', 'Sherlock', 'Avatar']
 
 export function SearchBar({
   query,

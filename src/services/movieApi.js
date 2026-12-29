@@ -1,39 +1,42 @@
-const BASE_URL = 'https://itunes.apple.com'
+const BASE_URL = 'https://api.tvmaze.com'
 
-function formatPosterUrl(url) {
-  if (!url) return ''
-  return url.replace('100x100bb', '600x600bb')
+function stripHtml(html) {
+  if (!html) return ''
+  return html.replace(/<[^>]+>/g, '').trim()
 }
 
-function formatRuntime(millis) {
-  if (!millis || Number.isNaN(millis)) return null
-  const totalMinutes = Math.round(millis / 60000)
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
+function formatRuntime(minutes) {
+  if (!minutes || Number.isNaN(minutes)) return null
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`
 }
 
-function normalizeMovie(item) {
-  const year = item.releaseDate
-    ? new Date(item.releaseDate).getFullYear()
+function normalizeShow(show) {
+  const year = show.premiered
+    ? new Date(show.premiered).getFullYear()
     : null
+  const genres = Array.isArray(show.genres) ? show.genres : []
+  const ratingScore = show.rating?.average
+    ? `${show.rating.average.toFixed(1)} ★`
+    : 'NR'
 
   return {
-    id: String(item.trackId),
-    title: item.trackName || 'Untitled Movie',
+    id: String(show.id),
+    title: show.name || 'Untitled',
     year: Number.isNaN(year) ? null : year,
-    releaseDate: item.releaseDate || null,
-    genre: item.primaryGenreName || 'Movie',
-    director: item.artistName || 'Unknown',
-    poster: formatPosterUrl(item.artworkUrl100),
-    rating: item.contentAdvisoryRating || 'NR',
-    runtime: formatRuntime(item.trackTimeMillis),
+    releaseDate: show.premiered || null,
+    genre: genres[0] || 'Drama',
+    genres,
+    director:
+      show.network?.name || show.webChannel?.name || show.type || 'TV Series',
+    poster: show.image?.original || show.image?.medium || '',
+    rating: ratingScore,
+    runtime: formatRuntime(show.runtime || show.averageRuntime),
     synopsis:
-      item.longDescription ||
-      item.shortDescription ||
-      'No synopsis available for this title.',
-    previewUrl: item.previewUrl || null,
-    storeUrl: item.trackViewUrl || null,
+      stripHtml(show.summary) || 'No synopsis available for this title.',
+    previewUrl: null,
+    storeUrl: show.officialSite || show.url || null,
   }
 }
 
@@ -41,40 +44,39 @@ export async function searchMovies(query, signal) {
   const trimmed = query.trim()
   if (!trimmed) return []
 
-  const url = `${BASE_URL}/search?term=${encodeURIComponent(
-    trimmed,
-  )}&media=movie&entity=movie&limit=24`
-
+  const url = `${BASE_URL}/search/shows?q=${encodeURIComponent(trimmed)}`
   const response = await fetch(url, { signal })
+
   if (!response.ok) {
     throw new Error(`Movie API error (${response.status}). Please try again.`)
   }
 
   const data = await response.json()
-  if (!Array.isArray(data.results)) {
+  if (!Array.isArray(data)) {
     return []
   }
 
-  return data.results.filter((item) => item.trackId).map(normalizeMovie)
+  return data
+    .map((entry) => entry.show)
+    .filter((show) => show && show.id)
+    .map(normalizeShow)
 }
 
 export async function getMovieById(id, signal) {
-  const url = `${BASE_URL}/lookup?id=${encodeURIComponent(id)}&entity=movie`
+  const url = `${BASE_URL}/shows/${encodeURIComponent(id)}`
   const response = await fetch(url, { signal })
 
+  if (response.status === 404) {
+    throw new Error('Title not found.')
+  }
   if (!response.ok) {
-    throw new Error(`Failed to load movie details (${response.status}).`)
+    throw new Error(`Failed to load details (${response.status}).`)
   }
 
-  const data = await response.json()
-  const match = Array.isArray(data.results)
-    ? data.results.find((item) => String(item.trackId) === String(id)) ||
-      data.results[0]
-    : null
-
-  if (!match || !match.trackId) {
-    throw new Error('Movie not found.')
+  const show = await response.json()
+  if (!show || !show.id) {
+    throw new Error('Title not found.')
   }
 
-  return normalizeMovie(match)
+  return normalizeShow(show)
 }

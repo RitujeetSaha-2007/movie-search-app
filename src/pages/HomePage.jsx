@@ -13,7 +13,7 @@ export function HomePage({
   isFavourite,
   onToggleFavourite,
 }) {
-  const [query, setQuery] = useState('Inception')
+  const [query, setQuery] = useState('Batman')
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [sortBy, setSortBy] = useState('relevance')
   const [viewMode, setViewMode] = useState('grid')
@@ -84,8 +84,8 @@ export function HomePage({
       <div className="hero-banner">
         <h1>Discover Movies</h1>
         <p>
-          Search titles from the public iTunes Movie catalog, inspect details,
-          rate what you watched, and build your watchlist.
+          Search movies and series from the public TVMaze catalog, inspect
+          details, rate what you watched, and build your watchlist.
         </p>
       </div>
 
