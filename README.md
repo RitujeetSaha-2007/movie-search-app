@@ -1,30 +1,36 @@
 # CineFind — Movie Search App
 
-A React movie search application powered by a public movie API (iTunes Search & Lookup API) with debounced search, client-side routing for movie details, and persistent favourites saved in `localStorage`.
+A React movie search & watchlist application powered by the public iTunes Search & Lookup API with debounced search, client-side routing for movie details, personal ratings/notes, and persistent favourites saved in `localStorage`.
 
 - **Live Demo (Vercel):** _Add your Vercel URL here after deploying_
 - **Repository:** https://github.com/RitujeetSaha-2007/movie-search-app
 
 ## Features
 
-- **Public Movie Search with Loading & Error States:** Fetches real movies with `AbortController` cancellation, loading spinner, empty-state messaging, and error retry handling.
-- **Debounced Search Box (Stretch Goal):** Uses a custom `useDebounce` hook (400ms delay) so typing doesn't trigger redundant API requests on every keystroke.
-- **Movie Details Page with Routing:** Uses `react-router-dom` (`/movie/:id`) to display full movie metadata, synopsis, director, runtime, content rating, and trailer preview (including direct-URL lookup if refreshed).
-- **Persistent Favourites (`localStorage`):** Save or remove favourites from search results or the details page, view them on `/favourites`, and keep them across browser reloads.
-- **Genre Filtering & Quick Suggestions:** Filter fetched results by genre or click quick-search chips (`Inception`, `Interstellar`, `Spider-Man`, `Dune`, `Batman`).
+- **Public Movie Search with Loading & Error States:** Fetches real movies with `AbortController` cancellation, loading spinner, error retry handling, and empty-state messaging.
+- **Debounced Search Box (Stretch Goal):** Custom `useDebounce` hook (400ms delay) prevents redundant API calls while typing, plus `/` keyboard shortcut to focus search.
+- **Movie Details Page & "More Like This":** Uses `react-router-dom` (`/movie/:id`) to display full synopsis, director, runtime, rating, trailer preview, and related movies.
+- **Watchlist Tracker (`localStorage`):**
+  - Save/remove favourites with toast notifications
+  - Track **Want to Watch** vs **Watched** status
+  - Rate movies 1–5 stars and write personal review notes
+  - Filter watchlist by status and **Export JSON**
+- **Discovery Controls:** Sort by relevance, newest/oldest year, or title (A–Z); filter by genre; toggle between **Grid** and **List** views; paginate with **Show More**; and reuse **Recent Searches** saved in `localStorage`.
 
 ## Project Structure
 
 - `src/services/movieApi.js` — Keyless public iTunes Search/Lookup API client and response normalizer.
 - `src/hooks/useDebounce.js` — Reusable debounce hook for the search input.
-- `src/hooks/useFavourites.js` — `localStorage`-backed favourites state (`cinefind_favourites_v1`).
+- `src/hooks/useFavourites.js` — `localStorage`-backed watchlist, ratings, and notes (`cinefind_favourites_v1`).
+- `src/hooks/useRecentSearches.js` — `localStorage`-backed recent search history (`cinefind_recent_searches_v1`).
 - `src/components/Navbar.jsx` — Top navigation with live favourites count badge.
-- `src/components/SearchBar.jsx` — Debounced search input, genre filter, and quick-search chips.
-- `src/components/MovieCard.jsx` — Movie poster card with link to details and favourite toggle.
+- `src/components/SearchBar.jsx` — Debounced search input (`/` shortcut), genre filter, sort selector, quick chips, and recent searches.
+- `src/components/MovieCard.jsx` — Poster card supporting Grid and List layouts, watched badge, and user rating display.
 - `src/components/StatusBanner.jsx` — Unified loading, error-with-retry, and empty-state banner.
-- `src/pages/HomePage.jsx` — Search view with debounced fetching and genre filtering.
-- `src/pages/MovieDetailsPage.jsx` — Routed details view (`/movie/:id`) with trailer preview.
-- `src/pages/FavouritesPage.jsx` — Saved watchlist view (`/favourites`).
+- `src/components/Toast.jsx` — Live toast feedback for watchlist actions.
+- `src/pages/HomePage.jsx` — Search view with debounced fetching, sorting, Grid/List toggle, and pagination.
+- `src/pages/MovieDetailsPage.jsx` — Routed details view (`/movie/:id`) with personal tracker, trailer preview, and related movies.
+- `src/pages/FavouritesPage.jsx` — Watchlist view (`/favourites`) with status filter tabs and JSON export.
 - `vercel.json` — SPA rewrite rules so direct route refreshes work on Vercel.
 
 ## Tech Stack
