@@ -80,3 +80,50 @@ export async function getMovieById(id, signal) {
 
   return normalizeShow(show)
 }
+
+export async function getMovieCast(id, signal) {
+  const url = `${BASE_URL}/shows/${encodeURIComponent(id)}/cast`
+  const response = await fetch(url, { signal })
+
+  if (!response.ok) {
+    return []
+  }
+
+  const data = await response.json()
+  if (!Array.isArray(data)) {
+    return []
+  }
+
+  return data.slice(0, 12).map((entry) => ({
+    id: `${entry.person?.id || 'p'}-${entry.character?.id || 'c'}`,
+    actorName: entry.person?.name || 'Unknown Actor',
+    characterName: entry.character?.name || 'Cast Member',
+    photo:
+      entry.person?.image?.medium ||
+      entry.character?.image?.medium ||
+      '',
+  }))
+}
+
+export async function getMovieEpisodes(id, signal) {
+  const url = `${BASE_URL}/shows/${encodeURIComponent(id)}/episodes`
+  const response = await fetch(url, { signal })
+
+  if (!response.ok) {
+    return []
+  }
+
+  const data = await response.json()
+  if (!Array.isArray(data)) {
+    return []
+  }
+
+  return data.map((ep) => ({
+    id: String(ep.id),
+    name: (ep.name || 'Untitled Episode').trim(),
+    season: ep.season || 1,
+    number: ep.number || 1,
+    airdate: ep.airdate || '',
+    runtime: ep.runtime ? `${ep.runtime}m` : '',
+  }))
+}
