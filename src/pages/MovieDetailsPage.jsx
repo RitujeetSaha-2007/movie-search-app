@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { getMovieById, searchMovies } from '../services/movieApi'
+import {
+  getMovieById,
+  getMovieCast,
+  getMovieEpisodes,
+  searchMovies,
+} from '../services/movieApi'
+import { CastGrid } from '../components/CastGrid'
+import { EpisodeGuide } from '../components/EpisodeGuide'
 import { MovieCard } from '../components/MovieCard'
 import { StatusBanner } from '../components/StatusBanner'
 
@@ -20,6 +27,9 @@ export function MovieDetailsPage({
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
   const [relatedMovies, setRelatedMovies] = useState([])
+  const [cast, setCast] = useState([])
+  const [episodes, setEpisodes] = useState([])
+  const [activeTab, setActiveTab] = useState('overview')
 
   const requestKey = hasInitialMatch ? '' : `${id}:${retryCount}`
   const isLoading = Boolean(requestKey) && fetchedKey !== requestKey
@@ -51,6 +61,26 @@ export function MovieDetailsPage({
       : null
 
   useEffect(() => {
+    if (!movie?.id) return
+
+    const controller = new AbortController()
+
+    Promise.all([
+      getMovieCast(movie.id, controller.signal),
+      getMovieEpisodes(movie.id, controller.signal),
+    ])
+      .then(([castData, episodeData]) => {
+        setCast(castData)
+        setEpisodes(episodeData)
+      })
+      .catch(() => {
+        // Optional metadata; fail silently
+      })
+
+    return () => controller.abort()
+  }, [movie?.id])
+
+  useEffect(() => {
     if (!movie?.genre) return
 
     const controller = new AbortController()
@@ -68,7 +98,7 @@ export function MovieDetailsPage({
       })
 
     return () => controller.abort()
-  }, [movie?.id, movie?.genre, movie?.director])
+  }, [movie?.id, movie?.genre])
 
   const saved = movie ? isFavourite(movie.id) : false
   const favMeta = movie ? getFavourite(movie.id) : null
@@ -150,92 +180,149 @@ export function MovieDetailsPage({
                 ) : null}
               </div>
 
-              {saved && favMeta ? (
-                <div className="personal-tracker">
-                  <h2>Your Watchlist Tracker</h2>
+              <div
+                className="details-tabs"
+                role="tablist"
+                aria-label="Title details sections"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'overview'}
+                  className={`quick-chip ${
+                    activeTab === 'overview' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setActiveTab('overview')}
+                >
+                  Watchlist Tracker
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'cast'}
+                  className={`quick-chip ${
+                    activeTab === 'cast' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setActiveTab('cast')}
+                >
+                  Cast ({cast.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'episodes'}
+                  className={`quick-chip ${
+                    activeTab === 'episodes' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setActiveTab('episodes')}
+                >
+                  Episodes ({episodes.length})
+                </button>
+              </div>
 
-                  <div className="tracker-row">
-                    <div className="tracker-group">
-                      <span className="tracker-label">Status</span>
-                      <div className="status-pills">
-                        <button
-                          type="button"
-                          className={`quick-chip ${
-                            favMeta.watchStatus !== 'watched' ? 'is-active' : ''
-                          }`}
-                          onClick={() =>
-                            onUpdateFavouriteMeta(movie.id, {
-                              watchStatus: 'want',
-                            })
-                          }
-                        >
-                          Want to Watch
-                        </button>
-                        <button
-                          type="button"
-                          className={`quick-chip ${
-                            favMeta.watchStatus === 'watched' ? 'is-active' : ''
-                          }`}
-                          onClick={() =>
-                            onUpdateFavouriteMeta(movie.id, {
-                              watchStatus: 'watched',
-                            })
-                          }
-                        >
-                          Watched
-                        </button>
-                      </div>
-                    </div>
+              {activeTab === 'overview' ? (
+                saved && favMeta ? (
+                  <div className="personal-tracker">
+                    <h2>Your Watchlist Tracker</h2>
 
-                    <div className="tracker-group">
-                      <span className="tracker-label">Your Rating</span>
-                      <div
-                        className="star-picker"
-                        role="group"
-                        aria-label="Rate this movie"
-                      >
-                        {[1, 2, 3, 4, 5].map((star) => (
+                    <div className="tracker-row">
+                      <div className="tracker-group">
+                        <span className="tracker-label">Status</span>
+                        <div className="status-pills">
                           <button
-                            key={star}
                             type="button"
-                            className={`star-btn ${
-                              star <= (favMeta.userRating || 0)
-                                ? 'is-filled'
+                            className={`quick-chip ${
+                              favMeta.watchStatus !== 'watched'
+                                ? 'is-active'
                                 : ''
                             }`}
                             onClick={() =>
                               onUpdateFavouriteMeta(movie.id, {
-                                userRating:
-                                  favMeta.userRating === star ? 0 : star,
+                                watchStatus: 'want',
                               })
                             }
-                            aria-label={`Rate ${star} out of 5 stars`}
                           >
-                            ★
+                            Want to Watch
                           </button>
-                        ))}
+                          <button
+                            type="button"
+                            className={`quick-chip ${
+                              favMeta.watchStatus === 'watched'
+                                ? 'is-active'
+                                : ''
+                            }`}
+                            onClick={() =>
+                              onUpdateFavouriteMeta(movie.id, {
+                                watchStatus: 'watched',
+                              })
+                            }
+                          >
+                            Watched
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="tracker-group">
+                        <span className="tracker-label">Your Rating</span>
+                        <div
+                          className="star-picker"
+                          role="group"
+                          aria-label="Rate this movie"
+                        >
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              className={`star-btn ${
+                                star <= (favMeta.userRating || 0)
+                                  ? 'is-filled'
+                                  : ''
+                              }`}
+                              onClick={() =>
+                                onUpdateFavouriteMeta(movie.id, {
+                                  userRating:
+                                    favMeta.userRating === star ? 0 : star,
+                                })
+                              }
+                              aria-label={`Rate ${star} out of 5 stars`}
+                            >
+                              ★
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="tracker-note-wrap">
-                    <label htmlFor="personal-note" className="tracker-label">
-                      Personal Note
-                    </label>
-                    <textarea
-                      id="personal-note"
-                      rows={2}
-                      className="tracker-note"
-                      placeholder="Write a quick review or reminder..."
-                      value={favMeta.userNote || ''}
-                      onChange={(e) =>
-                        onUpdateFavouriteMeta(movie.id, {
-                          userNote: e.target.value,
-                        })
-                      }
-                    />
+                    <div className="tracker-note-wrap">
+                      <label htmlFor="personal-note" className="tracker-label">
+                        Personal Note
+                      </label>
+                      <textarea
+                        id="personal-note"
+                        rows={2}
+                        className="tracker-note"
+                        placeholder="Write a quick review or reminder..."
+                        value={favMeta.userNote || ''}
+                        onChange={(e) =>
+                          onUpdateFavouriteMeta(movie.id, {
+                            userNote: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <p className="tab-empty-text">
+                    Save this title to your Favourites to track watch status,
+                    rate it, and add personal notes.
+                  </p>
+                )
+              ) : null}
+
+              {activeTab === 'cast' ? <CastGrid cast={cast} /> : null}
+
+              {activeTab === 'episodes' ? (
+                <EpisodeGuide episodes={episodes} />
               ) : null}
 
               {movie.previewUrl ? (
