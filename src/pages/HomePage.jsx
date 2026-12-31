@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useDebounce } from '../hooks/useDebounce'
 import { useRecentSearches } from '../hooks/useRecentSearches'
 import { searchMovies } from '../services/movieApi'
@@ -13,6 +14,7 @@ export function HomePage({
   isFavourite,
   onToggleFavourite,
 }) {
+  const navigate = useNavigate()
   const [query, setQuery] = useState('Batman')
   const [selectedGenre, setSelectedGenre] = useState('All')
   const [sortBy, setSortBy] = useState('relevance')
@@ -78,6 +80,12 @@ export function HomePage({
 
   const displayedMovies = sortedMovies.slice(0, visibleLimit)
   const hasMore = visibleLimit < sortedMovies.length
+
+  function handleSurpriseMe() {
+    if (sortedMovies.length === 0) return
+    const pick = sortedMovies[Math.floor(Math.random() * sortedMovies.length)]
+    navigate(`/movie/${pick.id}`, { state: { movie: pick } })
+  }
 
   return (
     <div className="container page-content">
@@ -150,6 +158,14 @@ export function HomePage({
             </span>
 
             <div className="view-toggle" role="group" aria-label="View mode">
+              <button
+                type="button"
+                className="view-btn"
+                onClick={handleSurpriseMe}
+                title="Open a random title from current results"
+              >
+                Surprise Me
+              </button>
               <button
                 type="button"
                 className={`view-btn ${viewMode === 'grid' ? 'is-active' : ''}`}
