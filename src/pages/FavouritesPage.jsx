@@ -12,14 +12,34 @@ export function FavouritesPage({
 }) {
   const [statusFilter, setStatusFilter] = useState('all')
 
-  const counts = useMemo(() => {
-    const watched = favourites.filter(
+  const stats = useMemo(() => {
+    const watchedList = favourites.filter(
       (item) => item.watchStatus === 'watched',
-    ).length
+    )
+    const ratedList = favourites.filter((item) => (item.userRating || 0) > 0)
+    const avgRating =
+      ratedList.length > 0
+        ? (
+            ratedList.reduce((sum, item) => sum + item.userRating, 0) /
+            ratedList.length
+          ).toFixed(1)
+        : '—'
+
+    const genreCounts = {}
+    for (const item of favourites) {
+      if (item.genre) {
+        genreCounts[item.genre] = (genreCounts[item.genre] || 0) + 1
+      }
+    }
+    const topGenre =
+      Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—'
+
     return {
       all: favourites.length,
-      want: favourites.length - watched,
-      watched,
+      want: favourites.length - watchedList.length,
+      watched: watchedList.length,
+      avgRating,
+      topGenre,
     }
   }, [favourites])
 
@@ -77,35 +97,60 @@ export function FavouritesPage({
       </div>
 
       {favourites.length > 0 ? (
-        <div
-          className="quick-chips fav-filter-tabs"
-          role="group"
-          aria-label="Filter watchlist by status"
-        >
-          <button
-            type="button"
-            className={`quick-chip ${statusFilter === 'all' ? 'is-active' : ''}`}
-            onClick={() => setStatusFilter('all')}
+        <>
+          <div className="watchlist-stats" aria-label="Watchlist statistics">
+            <div className="w-stat">
+              <span>Saved</span>
+              <strong>{stats.all}</strong>
+            </div>
+            <div className="w-stat">
+              <span>Watched</span>
+              <strong>{stats.watched}</strong>
+            </div>
+            <div className="w-stat">
+              <span>Want to Watch</span>
+              <strong>{stats.want}</strong>
+            </div>
+            <div className="w-stat">
+              <span>Avg Rating</span>
+              <strong>{stats.avgRating === '—' ? '—' : `${stats.avgRating} ★`}</strong>
+            </div>
+            <div className="w-stat">
+              <span>Top Genre</span>
+              <strong>{stats.topGenre}</strong>
+            </div>
+          </div>
+
+          <div
+            className="quick-chips fav-filter-tabs"
+            role="group"
+            aria-label="Filter watchlist by status"
           >
-            All ({counts.all})
-          </button>
-          <button
-            type="button"
-            className={`quick-chip ${statusFilter === 'want' ? 'is-active' : ''}`}
-            onClick={() => setStatusFilter('want')}
-          >
-            Want to Watch ({counts.want})
-          </button>
-          <button
-            type="button"
-            className={`quick-chip ${
-              statusFilter === 'watched' ? 'is-active' : ''
-            }`}
-            onClick={() => setStatusFilter('watched')}
-          >
-            Watched ({counts.watched})
-          </button>
-        </div>
+            <button
+              type="button"
+              className={`quick-chip ${statusFilter === 'all' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              All ({stats.all})
+            </button>
+            <button
+              type="button"
+              className={`quick-chip ${statusFilter === 'want' ? 'is-active' : ''}`}
+              onClick={() => setStatusFilter('want')}
+            >
+              Want to Watch ({stats.want})
+            </button>
+            <button
+              type="button"
+              className={`quick-chip ${
+                statusFilter === 'watched' ? 'is-active' : ''
+              }`}
+              onClick={() => setStatusFilter('watched')}
+            >
+              Watched ({stats.watched})
+            </button>
+          </div>
+        </>
       ) : null}
 
       {favourites.length === 0 ? (

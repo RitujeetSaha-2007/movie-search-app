@@ -1125,3 +1125,31 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* Watchlist Stats Strip */
+.watchlist-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.w-stat {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.w-stat span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.w-stat strong {
+  font-size: 20px;
+  color: var(--text-primary);
+}
