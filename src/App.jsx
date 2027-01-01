@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useFavourites } from './hooks/useFavourites'
 import { Navbar } from './components/Navbar'
 import { Toast } from './components/Toast'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { ScrollTopButton } from './components/ScrollTopButton'
 import { HomePage } from './pages/HomePage'
 import { MovieDetailsPage } from './pages/MovieDetailsPage'
 import { FavouritesPage } from './pages/FavouritesPage'
@@ -45,44 +47,47 @@ function App() {
       <Navbar favouritesCount={favourites.length} />
 
       <main>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                getFavourite={getFavourite}
-                isFavourite={isFavourite}
-                onToggleFavourite={handleToggleFavourite}
-              />
-            }
-          />
-          <Route
-            path="/movie/:id"
-            element={
-              <MovieDetailsPage
-                getFavourite={getFavourite}
-                isFavourite={isFavourite}
-                onToggleFavourite={handleToggleFavourite}
-                onUpdateFavouriteMeta={updateFavouriteMeta}
-              />
-            }
-          />
-          <Route
-            path="/favourites"
-            element={
-              <FavouritesPage
-                favourites={favourites}
-                getFavourite={getFavourite}
-                isFavourite={isFavourite}
-                onToggleFavourite={handleToggleFavourite}
-                onClearFavourites={handleClearFavourites}
-              />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  getFavourite={getFavourite}
+                  isFavourite={isFavourite}
+                  onToggleFavourite={handleToggleFavourite}
+                />
+              }
+            />
+            <Route
+              path="/movie/:id"
+              element={
+                <MovieDetailsPage
+                  getFavourite={getFavourite}
+                  isFavourite={isFavourite}
+                  onToggleFavourite={handleToggleFavourite}
+                  onUpdateFavouriteMeta={updateFavouriteMeta}
+                />
+              }
+            />
+            <Route
+              path="/favourites"
+              element={
+                <FavouritesPage
+                  favourites={favourites}
+                  getFavourite={getFavourite}
+                  isFavourite={isFavourite}
+                  onToggleFavourite={handleToggleFavourite}
+                  onClearFavourites={handleClearFavourites}
+                />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
 
+      <ScrollTopButton />
       <Toast message={toastMessage} />
     </div>
   )
